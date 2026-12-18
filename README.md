@@ -17,8 +17,8 @@ draft: true
 ```
 
 `npm run dev` includes drafts in the local index and article navigation.
-The packet demo is a local-only draft. Remove `draft: true` from your own
-posts when they’re ready for the production build, RSS, sitemap, and search index.
+Remove `draft: true` when a post is ready for the production build, RSS,
+sitemap, and search index.
 
 Three or more `##` headings add a table of contents. Use Markdown footnotes
 and `$...$` math, or add `<aside>` in MDX for a margin note. Fenced blocks
