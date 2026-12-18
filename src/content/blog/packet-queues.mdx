@@ -1,0 +1,140 @@
+---
+title: 'Demo: Where a packet waits in Linux'
+date: 2026-12-18
+description: A sample post to try out diagrams, code, math, footnotes, and interactive figures.
+tags: [Linux, Networking, MDX]
+draft: true
+---
+import Serialization from '../../components/Serialization.astro';
+
+This is a **component demo**, not a report from a real network. The example follows one piece of a picture from the wire to an application. All timestamps and terminal output are illustrative.
+
+<figure>
+  <img src="/lake-day.webp" alt="Pines along a lake with mountains and a red sun in the distance." width="2400" height="410" />
+  <figcaption>Figure 1. Imagine sending this landscape to a friend, one datagram at a time.</figcaption>
+</figure>
+
+## Text and margin notes
+
+<aside>On wide screens this note sits in the margin. On smaller screens it moves into the text.</aside>
+
+A program calls [`recvfrom()`](https://man7.org/linux/man-pages/man2/recv.2.html) and gets the next chunk of the image. The call returns *immediately*. Does that mean the packet arrived just now?
+
+> A fast read tells you how long the reader waited, not how long the packet waited.
+
+A better label for our stopwatch is ~~network latency~~ <mark>time inside the call</mark>. To see the difference, [jump to the timeline](#tables-and-disclosures).
+
+## Diagrams and lists
+
+### The receive path
+
+```mermaid
+flowchart LR
+  A[Network card] --> B[RX ring]
+  B --> C[NAPI poll]
+  C --> D[Socket queue]
+  D --> E[Application]
+```
+
+1. The network card writes the frame into memory.
+2. Linux processes the waiting frames in batches.[^napi]
+3. The application reads a datagram from its socket.
+
+#### Two places to wait
+
+- **At the card:** the driver has not yet processed a completed descriptor.
+- **At the socket:** the datagram is ready, but the reader may be busy.
+  - It might be decoding the previous chunk.
+  - It might be waiting for a CPU.
+
+### The same story over time
+
+```mermaid
+sequenceDiagram
+  participant Card
+  participant Kernel
+  participant App
+  Card->>Kernel: Frame ready
+  Kernel->>Kernel: Queue datagram
+  App->>Kernel: recvfrom()
+  Kernel-->>App: Image bytes
+```
+
+## Math and a live figure
+
+For a frame of $B$ bytes and a link rate of $R$ bits per second, the time to transmit the frame is
+
+$$
+t_{\mathrm{wire}} = \frac{8B}{R}.
+$$
+
+Drag the slider, or focus it and press <kbd>←</kbd> or <kbd>→</kbd>. Try doubling the frame size from 500 to 1,000 bytes.
+
+<Serialization />
+
+<details>
+  <summary>Why does the slider show 8 µs at 1,000 bytes?</summary>
+  <p>There are 8,000 bits in 1,000 bytes. A 1 Gbit/s link carries 1,000 bits per microsecond, so the frame takes 8 µs. This example leaves out the preamble and the gap between frames.</p>
+</details>
+
+## Code and terminal output
+
+### A highlighted line
+
+The highlighted line is the only operation between the two timestamps. Use the copy button to grab the whole snippet.
+
+```python title="receive.py" {5}
+from time import monotonic_ns
+
+def read_chunk(sock):
+    start = monotonic_ns()
+    chunk, sender = sock.recvfrom(2048)
+    elapsed = monotonic_ns() - start
+    return chunk, sender, elapsed
+```
+
+### A small diff
+
+```diff title="Display units"
+- print(f"{elapsed} ns")
++ print(f"{elapsed / 1000:.1f} µs")
+```
+
+### A terminal transcript
+
+```bash frame="terminal" title="Example session"
+$ ss -uan
+State  Recv-Q  Send-Q  Local Address:Port  Peer Address:Port
+UNCONN   2304       0  127.0.0.1:9000      0.0.0.0:*
+```
+
+The `Recv-Q` column includes memory overhead for UDP. It’s a snapshot, not a timer.
+
+## Tables and disclosures
+
+Here’s a fictional timeline. Both timestamps and durations use microseconds.[^clock]
+
+| Event | Time (µs) | Since last event (µs) |
+| :--- | ---: | ---: |
+| Frame complete | 0 | N/A |
+| Datagram queued | 12 | 12 |
+| Read begins | 212 | 200 |
+| Read returns | 215 | 3 |
+
+<details>
+  <summary>Which took longer: waiting in the queue or reading?</summary>
+  <p>The datagram was already waiting for <strong>200 µs</strong> when the read began. The call itself took only <strong>3 µs</strong>.</p>
+</details>
+
+---
+
+### Demo checklist
+
+- [x] Show examples of an image, diagrams, and a margin note.
+- [x] Compare the timeline with the highlighted line of code.
+- [ ] Try the slider, open an answer, and switch between light and dark mode.
+
+Use the numbered footnotes to visit the references and the return arrows to come back.
+
+[^napi]: The kernel’s [NAPI documentation](https://docs.kernel.org/networking/napi.html) explains polling and the work budget.
+[^clock]: Real measurements need a common clock source. Subtracting timestamps from unrelated clocks can produce misleading results.

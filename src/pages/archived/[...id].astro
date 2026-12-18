@@ -1,0 +1,15 @@
+---
+import { getEntry } from 'astro:content';
+import { listArchivedPosts, postPaths } from '../../blog';
+import Article from '../../layouts/Article.astro';
+
+export async function getStaticPaths() {
+  const about = await getEntry('archived', 'about');
+  if (!about) throw new Error('Missing archived About page');
+  return [
+    ...postPaths(await listArchivedPosts()),
+    { params: { id: about.id }, props: { post: about } },
+  ];
+}
+---
+<Article {...Astro.props} />

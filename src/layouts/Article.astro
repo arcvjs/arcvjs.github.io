@@ -1,0 +1,47 @@
+---
+import { render } from 'astro:content';
+import { displayDate, type Post } from '../blog';
+import Layout from './Layout.astro';
+import 'katex/dist/katex.min.css';
+import '../styles/article.css';
+
+interface Props {
+  post: Post;
+  older?: Post;
+  newer?: Post;
+}
+const { post, older, newer } = Astro.props;
+const { title, date, description, tags, draft } = post.data;
+const { Content, headings } = await render(post);
+const sections = headings.filter(h => h.depth === 2 && h.slug !== 'footnote-label');
+const showContents = sections.length >= 3;
+---
+<Layout title={`${title} | arcvjs`} description={description} preview={draft}>
+  <article class="paper" data-pagefind-body>
+    <header class="byline">
+      <div class="metadata">
+        <time datetime={date.toISOString().slice(0,10)}>{displayDate(date)}</time>
+        {post.collection === 'archived' && <span><a href="/archived/">Archive</a></span>}
+        {tags.map(tag => <span>{post.collection === 'archived' ? <a href={`/tags/${tag.toLowerCase()}/`}>{tag}</a> : tag}</span>)}
+        {draft && <em>Draft</em>}
+      </div>
+      <h1>{title}</h1>
+      {description && <p>{description}</p>}
+    </header>
+    <div class="reading-grid">
+      {showContents && (
+        <nav aria-label="Table of contents" class="toc">
+          <h2>On this page</h2>
+          <ol>{sections.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+  {(older || newer) && (
+    <nav class="neighbors" aria-label="More writing">
+      {older && <a href={`/${older.collection}/${older.id}/`}><span>← Older</span>{older.data.title}</a>}
+      {newer && <a href={`/${newer.collection}/${newer.id}/`} class="newer"><span>Newer →</span>{newer.data.title}</a>}
+    </nav>
+  )}
+</Layout>

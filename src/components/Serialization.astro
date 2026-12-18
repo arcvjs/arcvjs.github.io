@@ -1,0 +1,21 @@
+<figure class="timing" data-pagefind-ignore>
+  <label>Frame size <input type="range" min="64" max="1518" value="1000" step="1" /> <output>1,000 bytes</output></label>
+  <figcaption>Time to send one frame at 1 Gbit/s: <strong>8 µs</strong></figcaption>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('.timing').forEach(figure => {
+    const input = figure.querySelector('input')!;
+    input.addEventListener('input', () => {
+      const bytes = input.valueAsNumber;
+      figure.querySelector('output')!.value = `${bytes.toLocaleString('en-US')} bytes`;
+      figure.querySelector('strong')!.textContent = `${bytes * 8 / 1000} µs`;
+    });
+  });
+</script>
+<style>
+  figure { background: var(--wash); padding: 1.5rem; font: 500 .94rem var(--font-sans); }
+  label { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  input { flex: 1; min-width: 5rem; accent-color: var(--accent); }
+  output, strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  strong { color: var(--accent); }
+</style>

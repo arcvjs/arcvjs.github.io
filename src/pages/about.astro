@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const achievements = [
+  {
+    year: 2026,
+    results: [
+      ['JOINTS CTF', 'Universitas Gadjah Mada', '1st'],
+      ['Perisai', 'Bug bounty competition', '1st'],
+      ['The ACE CTF', 'Universitas Diponegoro', '2nd'],
+      ['PLAY IT! CTF', 'Politeknik Negeri Malang', '1st'],
+      ['Satsiber TNI AD', 'Indonesian Army cybersecurity competition', '1st'],
+    ],
+  },
+  {
+    year: 2025,
+    results: [
+      ['SRIFOTON CTF', 'Sriwijaya Informatics Exhibition · Universitas Sriwijaya', '2nd'],
+      ['GEMATIK', 'Cybersecurity · Universitas Teknokrat Indonesia', '1st'],
+      ['LKS Cyber Security', 'National finals · Indonesia', '1st'],
+      ['Summer Lab Ubaya', 'Cybersecurity Competition', '1st'],
+      ['LKS Cyber Security', 'Provincial round · Jawa Timur', '1st'],
+      ['LKS Cyber Security', 'City round · Surabaya', '1st'],
+    ],
+  },
+  {
+    year: 2024,
+    results: [
+      ['Cyber Jawara', 'High school division', '1st'],
+      ['WorldSkills ASEAN', 'Indonesian national selection for the 2025 championship', '2nd'],
+      ['BeeCTF', 'BeeFest · BINUS University', '1st'],
+      ['IDSECCONF CTF', 'Indonesia IT Security Conference · Surabaya', '3rd'],
+      ['FITCOM 2.0', 'Cyber Security · Universitas Dinamika', '1st'],
+      ['WRECK-IT 5.0', 'Junior CTF · Politeknik Siber dan Sandi Negara', '1st'],
+      ['LKS Cyber Security', 'Provincial round · Jawa Timur', '3rd'],
+      ['LKS Cyber Security', 'City round · Surabaya', '1st'],
+    ],
+  },
+];
+---
+<Layout title="About | arcvjs" description="I’m James, also known online as Arcvjs. My writing and cybersecurity competition results.">
+  <article>
+    <h1>About</h1>
+    <p>I’m James, also known online as <a href="https://github.com/arcvjs">Arcvjs</a>.</p>
+
+    <h2 id="achievements">Achievements</h2>
+    <p>Before I got into CTFs, I won an essay competition and a game development competition.</p>
+    {achievements.map(({year, results}) => (
+      <section aria-labelledby={`year-${year}`}>
+        <h3 id={`year-${year}`}>{year}</h3>
+        <ul>
+          {results.map(([event, context, rank]) => (
+            <li>
+              <div>{event}<small>{context}</small></div>
+              <span class="rank">{rank} place</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</Layout>
+<style>
+  article { max-width: 44rem; margin: clamp(2rem, 5vw, 4rem) auto; }
+  h1 { margin-bottom: 1.6rem; }
+  p { font-size: 1.25rem; line-height: 1.55; margin-top: 1rem; }
+  a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .16em; }
+  h2 { margin: 3.25rem 0 1.1rem; font-size: 2.15rem; font-weight: 500; line-height: 1.15; letter-spacing: -.035em; }
+  h2 + p { margin-bottom: 1.65rem; }
+  section { display: grid; grid-template-columns: 16% 1fr; border-top: 1px solid var(--line); padding-block: 1.65rem 2.25rem; }
+  h3 { font-size: 1.4rem; font-weight: 500; color: var(--accent); line-height: 1.25; }
+  li { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; font-size: 1.3rem; line-height: 1.3; }
+  li + li { margin-top: 1.4rem; }
+  small, .rank { font: 400 .88rem/1.5 var(--font-sans); }
+  small { display: block; margin-top: .15rem; color: var(--muted); }
+  .rank { flex: none; font-weight: 550; font-variant-numeric: tabular-nums; }
+  @media (max-width: 42rem) {
+    section { display: block; padding-top: 1.1rem; }
+    h3 { margin-bottom: 1.2rem; }
+    p, li { font-size: 1.15rem; }
+    small, .rank { font-size: .81rem; }
+  }
+</style>

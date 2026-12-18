@@ -1,0 +1,10 @@
+---
+import PostIndex from '../../layouts/PostIndex.astro';
+import { listArchivedPosts } from '../../blog';
+
+const posts = await listArchivedPosts();
+---
+<PostIndex heading="Archive" posts={posts} feed="/archived/index.xml" more="/tags/">
+  <p slot="intro">I started this blog in high school. I’ve kept these assignments, early CTF writeups, and learning notes from 2022–2024 here for nostalgia, along with my <a href="/archived/about/">original About page</a>.</p>
+  Browse by tag
+</PostIndex>

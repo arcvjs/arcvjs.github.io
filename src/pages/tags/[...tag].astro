@@ -1,0 +1,40 @@
+---
+import { listArchivedPosts, type Post } from '../../blog';
+import PostIndex from '../../layouts/PostIndex.astro';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const entries = (await listArchivedPosts()).flatMap(post =>
+    post.data.tags.map(label => ({ label, post }))
+  );
+  const groups = Map.groupBy(entries, entry => entry.label.toLowerCase());
+  const tags = Array.from(groups, ([slug, group]) => ({
+    slug, label: group[0].label, posts: group.map(entry => entry.post),
+  })).sort((a, b) => b.posts.length - a.posts.length || a.slug.localeCompare(b.slug));
+  return [
+    { params: { tag: undefined }, props: { tags } },
+    ...tags.map(tag => ({ params: { tag: tag.slug }, props: { tag } })),
+  ];
+}
+
+type Tag = { label: string; slug: string; posts: Post[] };
+type Props = { tag: Tag } | { tags: Tag[] };
+const props = Astro.props;
+---
+{'tag' in props ? (
+  <PostIndex heading={props.tag.label} posts={props.tag.posts} feed={`/tags/${props.tag.slug}/index.xml`}>
+    <a slot="intro" href="/tags/">All tags</a>
+    All archived posts
+  </PostIndex>
+) : (
+  <Layout title="Archive tags | arcvjs">
+    <section class="mx-auto my-12 max-w-[52rem]">
+      <h1>Archive tags</h1>
+      <ul class="mt-8 grid grid-cols-2 gap-x-8 gap-y-3 text-lg sm:grid-cols-3">
+        {props.tags.map(({slug, label, posts}) => (
+          <li><a class="flex justify-between" href={`/tags/${slug}/`}>{label} <small>{posts.length}</small></a></li>
+        ))}
+      </ul>
+    </section>
+  </Layout>
+)}

@@ -1,0 +1,66 @@
+---
+import Layout from './Layout.astro';
+import type { Post } from '../blog';
+
+interface Props { heading: string; posts: Post[]; feed: string; more?: string }
+const { heading, posts, feed, more = '/archived/' } = Astro.props;
+const years = Map.groupBy(posts, post => post.data.date.getUTCFullYear());
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+<Layout title={`${heading} | arcvjs`} preview={posts.some(post => post.data.draft)}>
+  <div class="writing">
+    <div class="index-heading flex items-baseline justify-between">
+      <h1>{heading}</h1>
+      <a class="feed" href={feed} aria-label="RSS feed">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="4" cy="16" r="1.7" fill="currentColor"/><path d="M3 9a8 8 0 0 1 8 8M3 3a14 14 0 0 1 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>RSS
+      </a>
+    </div>
+    {Astro.slots.has('intro') && <div class="intro"><slot name="intro" /></div>}
+    {Array.from(years, ([year, entries]) => (
+      <section class="year-group" aria-labelledby={`year-${year}`}>
+        <h2 id={`year-${year}`}>{year}</h2>
+        <ol>
+          {entries.map(({ collection, id, data }) => (
+            <li>
+              <a class="entry" href={`/${collection}/${id}/`}>
+                <h3>{data.title}</h3>
+                <time datetime={data.date.toISOString().slice(0, 10)}>{shortDate.format(data.date)}</time>
+                {data.description && <p>{data.description}</p>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    <a href={more} class="earlier"><slot /> <span aria-hidden="true">↗</span></a>
+  </div>
+</Layout>
+
+<style>
+  .writing { max-width: 52rem; margin: 2.25rem auto 4rem; }
+  .index-heading { padding-bottom: 1.1rem; }
+  .intro { font: 400 1.12rem/1.55 var(--font-serif); max-width: 42rem; margin-bottom: 1.6rem; }
+  .intro :global(a) { text-decoration: underline; text-underline-offset: .16em; text-decoration-color: var(--accent); }
+  .feed, time, .earlier { font-family: var(--font-sans); font-size: .9rem; }
+  .feed { display: inline-flex; align-items: center; gap: .45rem; font-weight: 550; color: var(--muted); }
+  .feed svg { color: var(--accent); }
+  .year-group { display: grid; grid-template-columns: 15% 1fr; padding: 2rem 0; border-block-start: 1px solid var(--line); }
+  h2 { font-size: 1.4rem; color: var(--accent); font-weight: 500; line-height: 1.45; font-variant-numeric: lining-nums; }
+  li + li { margin-top: 1.95rem; }
+  .entry { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem; align-items: baseline; }
+  h3 { font-size: clamp(1.28rem, 2.4vw, 1.6rem); line-height: 1.25; font-weight: 525; letter-spacing: -.025em; text-wrap: balance; }
+  time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  p { margin-top: .3rem; font: 400 1rem/1.55 var(--font-sans); color: var(--muted); text-wrap: pretty; }
+  .earlier { display: flex; gap: .35rem; align-items: center; border-top: 1px solid var(--line); padding-block: 1.45rem; font-weight: 550; }
+  .earlier :global(small) { color: var(--muted); font-weight: 400; font-size: inherit; }
+  .earlier span:last-child { color: var(--accent); font-size: 1.1rem; }
+  @media (max-width: 42rem) {
+    .writing { margin-block: 2rem; }
+    .year-group { display: block; padding-block: 1.4rem; }
+    h2 { margin-bottom: .9rem; font-size: 1.2rem; }
+    .entry { column-gap: .7rem; }
+    li + li { margin-top: 1.5rem; }
+    p { grid-column: 1 / -1; font-size: .94rem; }
+    time { font-size: .8rem; }
+  }
+</style>

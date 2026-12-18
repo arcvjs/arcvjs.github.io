@@ -1,0 +1,133 @@
+---
+interface Props { art: string }
+const { art } = Astro.props;
+---
+<svg class="accent" viewBox="0 0 240 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {art === 'wang-ximeng' && (
+    <g class="flock" fill="currentColor">
+      <defs>
+        <g id="crane">
+          <path d="M2 2Q6-1 12 0Q19-3 23 0L35 2L22 2Q15 5 10 2ZM5 2L0 3L4 1Z"/>
+          <path class="wings" d="M13 1Q7-7 0-11Q12-11 17-3Q23-9 33-7Q24-6 20 0L19 2Z"/>
+          <circle cx="5" cy=".4" r="1.15" fill="#c65136"/>
+        </g>
+      </defs>
+      <use href="#crane" transform="translate(24 25) rotate(-8) scale(.69)"/>
+      <use href="#crane" transform="translate(64 18) rotate(6) scale(1.04)"/>
+      <use href="#crane" transform="translate(100 37) rotate(-6) scale(.8)"/>
+      <use href="#crane" transform="translate(139 43) rotate(6) scale(.54)"/>
+      <use href="#crane" transform="translate(164 55) scale(.39)"/>
+    </g>
+  )}
+  {art === 'van-gogh' && (
+    <g class="wheat" fill="currentColor">
+      <defs>
+        <g id="ear">
+          <path d="M0 0Q6-22 0-49M0-25L-8-40M2-30L9-44M0-35L-6-50M1-40L6-53M0-47L-2-60" fill="none" stroke="currentColor"/>
+          <path d="M2-19Q-5-21-6-31Q2-28 2-19M2-23Q1-32 9-37Q10-29 2-23M2-29Q-5-33-6-41Q1-38 2-29M1-34Q1-42 7-46Q9-39 1-34M1-39Q-4-41-5-48Q0-46 1-39M0-44Q-4-50-2-56Q3-51 0-44"/>
+        </g>
+      </defs>
+      <g class="stalks">
+        <use href="#ear" transform="translate(90 65) rotate(-48) scale(.84)"/>
+        <use href="#ear" transform="translate(104 66) rotate(-30)"/>
+        <use href="#ear" transform="translate(119 65) rotate(-12) scale(.83)"/>
+        <path d="M110 65Q115 38 143 29Q120 44 119 65M85 65Q64 46 40 49Q62 51 78 65"/>
+      </g>
+      <g class="chaff">
+        <path d="M138 17q5-6 12-4-4 5-12 4m31 16q8-1 11 5-7 1-11-5m17-11q5-5 10-4-5 5-10 4"/>
+        <path stroke="currentColor" fill="none" d="M129 46q23-10 45 0t33-1m-43-21q18 3 20-6t-8-4"/>
+      </g>
+    </g>
+  )}
+  {art === 'monet' && (
+    <g class="pond">
+      <path class="ripples" stroke="currentColor" stroke-width="1.4" d="M26 53h46m-13 6h41m34-1h58m-12-8h36"/>
+      <path fill="currentColor" d="M91 51Q28 45 78 40Q106 38 121 46Q143 37 170 40L153 46L184 43Q200 55 91 51Z"/>
+      <g class="petals" stroke="#ac5475" stroke-width="1.2">
+        <path fill="#e89db1" d="M116 47Q92 39 96 14Q115 23 116 47Q120 18 139 15Q136 41 116 47Z"/>
+        <path fill="#f9d9db" d="M116 46Q100 28 116 7Q133 26 116 46Z"/>
+        <path fill="#f4b5c4" d="M116 47Q94 48 82 28Q105 26 116 47Q128 27 152 28Q139 48 116 47Z"/>
+        <path fill="#fff0e6" d="M116 48Q97 39 100 23Q112 28 116 39Q121 28 133 23Q136 39 116 48Z"/>
+      </g>
+    </g>
+  )}
+  {art === 'bierstadt' && (
+    <g class="sky" fill="currentColor">
+      <defs><path id="glint" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9"/></defs>
+      <path d="M30 20l42 19 31-13 29 25 38-12 35 11" stroke="currentColor" fill="none" opacity=".45"/>
+      <use href="#glint" transform="translate(30 20) scale(.75)"/>
+      <use href="#glint" x="103" y="26"/>
+      <use href="#glint" transform="translate(170 39) scale(.6)"/>
+      <circle cx="72" cy="39" r="2"/><circle cx="132" cy="51" r="2"/><circle cx="205" cy="50" r="2"/>
+      <g class="meteor">
+        <path d="M110 32Q139 18 195 8Q154 13 110 32Z"/>
+        <use href="#glint" x="110" y="32"/>
+      </g>
+    </g>
+  )}
+  {art === 'lake' && (
+    <g class="family">
+      <defs>
+        <g id="duckling">
+          <path fill="#d99a39" d="M0 0Q-9-5-6-11Q-5-15-11-16Q-18-16-18-9L-15-5Q-21 1-12 3H0Q9 2 11-7Q6-4 0-4Q-5-4-6-7Z"/>
+          <circle cx="-14" cy="-11" r="1.3" fill="#30251d"/>
+          <path fill="#b84b2e" d="M-18-10l-6 2 7 1Z"/>
+        </g>
+      </defs>
+      <image href="/mark.svg" x="39" y="6" width="52" height="52"/>
+      <use href="#duckling" x="123" y="45"/>
+      <use href="#duckling" transform="translate(168 43) scale(.86)"/>
+      <path class="ripples" stroke="currentColor" stroke-width="1.6" d="M29 53h19m43-2h43m-58 7h28m48-8h40m-66 7h36"/>
+    </g>
+  )}
+</svg>
+<style>
+  .accent {
+    position: absolute;
+    bottom: 100%;
+    left: 44%;
+    translate: -50% 0;
+    width: 14.5rem;
+    overflow: visible;
+    pointer-events: none;
+    color: var(--ink);
+  }
+  .wheat { color: #b87a1d; }
+  .pond, .family { color: #57867a; }
+  .sky { color: #59748f; }
+  :global([data-theme='dark']) .wheat { color: #eeb560; }
+  :global([data-theme='dark']) :is(.pond, .family) { color: #80b5ae; }
+  :global([data-theme='dark']) .sky { color: #f6d99b; }
+  .meteor { opacity: 0; }
+  @media (max-width: 68rem) {
+    .accent { left: calc(50% - 7rem); width: min(14rem, 100% - 32rem); }
+  }
+  @media (max-width: 42rem) {
+    .accent { left: 50%; width: 8rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flock { animation: fly 4s ease-out; }
+    .wings { animation: beat .95s ease-in-out 4; }
+    .stalks { transform-origin: 105px 64px; animation: sway 1.9s ease-in-out 2; }
+    .chaff { animation: scatter 3.5s ease-out; }
+    .petals { transform-origin: 116px 48px; animation: bloom 2.8s ease-out; }
+    .ripples { transform-origin: center; animation: ripple 2s ease-in-out 2; }
+    .meteor { animation: streak 2.1s .5s ease-in-out; }
+    .family { animation: swim 4s ease-in-out; }
+    @keyframes fly { from { transform: translate(58px, 25px); } }
+    @keyframes beat { 50% { transform: scaleY(-.57); } }
+    @keyframes sway { 50% { transform: skewX(-12deg); } }
+    @keyframes scatter { from { transform: translate(-34px, 18px); opacity: 0; } }
+    @keyframes bloom { from { transform: scale(.35,.8); } }
+    @keyframes ripple { 50% { transform: scaleX(.78); opacity: .55; } }
+    @keyframes streak {
+      from { transform: translate(35px,-15px); }
+      35%, 65% { opacity: 1; }
+      to { transform: translate(-66px,22px); }
+    }
+    @keyframes swim {
+      from { transform: translateX(48px); }
+      45% { transform: translate(26px,-3px); }
+    }
+  }
+</style>

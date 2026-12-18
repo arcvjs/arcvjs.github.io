@@ -1,0 +1,180 @@
+---
+import LandscapeAccent from './LandscapeAccent.astro';
+
+const works = [
+  {
+    id: 'wang-ximeng', title: 'A Thousand Li of Rivers and Mountains',
+    credit: 'After Wang Ximeng, 1113',
+    source: 'https://commons.wikimedia.org/wiki/File:Wang_Ximeng._A_Thousand_Li_of_Rivers_and_Mountains._(Complete,_51,3x1191,5_cm)._1113._Palace_museum,_Beijing.jpg',
+    alt: 'Layered ink mountains rising through mist above a riverside village.',
+  },
+  {
+    id: 'van-gogh', title: 'Wheat Field with Cypresses',
+    credit: 'After Vincent van Gogh, 1889',
+    source: 'https://www.metmuseum.org/art/collection/search/436535',
+    alt: 'Cypresses and a windswept field of wheat beneath a swirling Provençal sky.',
+  },
+  {
+    id: 'monet', title: 'Water Lilies',
+    credit: 'After Claude Monet, 1906',
+    source: 'https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg',
+    alt: 'Pink water lilies scattered among floating leaves and blue reflections.',
+  },
+  {
+    id: 'bierstadt', title: 'The Rocky Mountains, Lander’s Peak',
+    credit: 'After Albert Bierstadt, 1863',
+    source: 'https://www.metmuseum.org/art/collection/search/10154',
+    alt: 'A high mountain valley with snow on the peaks and a waterfall below.',
+  },
+  {
+    id: 'lake', title: 'Across the Lake', credit: 'Original illustration',
+    alt: 'A quiet lake framed by pines and distant mountain ridges.',
+  },
+];
+---
+<figure class="gallery" aria-label="Landscape gallery">
+  <div class="frame">
+    {works.map(({id, alt}, index) => (
+      <div class="painting" role="img" aria-label={alt} aria-hidden={index !== 0} hidden={index !== 0} data-art={id}
+        style={`--day: url('/${id}-day.webp'); --night: url('/${id}-night.webp')`}>
+        <LandscapeAccent art={id} />
+      </div>
+    ))}
+  </div>
+  <figcaption>
+    <div class="credits" aria-live="polite" aria-atomic="true">
+      {works.map(({title, source, credit}, index) => (
+        <p aria-hidden={index !== 0}>
+          <cite>{source ? <a href={source}>{title}</a> : title}</cite>
+          <span>{credit}</span>
+        </p>
+      ))}
+    </div>
+    <div class="controls" hidden>
+      <span class="count"></span>
+      <button type="button" aria-label="Previous landscape" data-step="-1">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
+      </button>
+      <button type="button" class="playback" aria-label="Pause slideshow">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+          <path class="play" d="M6 3v18l15-9z"/>
+        </svg>
+      </button>
+      <button type="button" aria-label="Next landscape" data-step="1">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </figcaption>
+  <script is:inline>
+    (() => {
+      const gallery = document.currentScript.parentElement;
+      const paintings = [...gallery.querySelectorAll('[data-art]')];
+      const credits = gallery.querySelector('.credits');
+      const playback = gallery.querySelector('.playback');
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const preferred = new URL(location.href).searchParams.get('art') || localStorage.getItem('art');
+      let index = Math.max(0, paintings.findIndex(item => item.dataset.art === preferred));
+      let paused = motion.matches || localStorage.getItem('art-paused') === 'true';
+      let inView = false;
+      let timer;
+
+      function schedule() {
+        clearTimeout(timer);
+        if (paused || !inView || document.hidden || credits.matches(':hover, :focus-within')) return;
+        // Load the next canvas behind this one, in the current theme only.
+        paintings[(index + 1) % paintings.length].hidden = false;
+        timer = setTimeout(() => show(index + 1), 5000);
+      }
+
+      function show(next) {
+        const previous = index;
+        index = (next + paintings.length) % paintings.length;
+        paintings.forEach((item, i) => {
+          item.hidden = i !== index && i !== previous;
+          item.ariaHidden = credits.children[i].ariaHidden = String(i !== index);
+        });
+        gallery.querySelector('.count').textContent = `${index + 1} / ${paintings.length}`;
+        schedule();
+      }
+
+      function setPaused(value) {
+        paused = value;
+        gallery.toggleAttribute('data-paused', paused);
+        playback.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+        credits.setAttribute('aria-live', paused ? 'polite' : 'off');
+        schedule();
+      }
+
+      function remember() {
+        const id = paintings[index].dataset.art;
+        localStorage.setItem('art', id);
+        const url = new URL(location.href);
+        url.searchParams.set('art', id);
+        history.replaceState(history.state, '', url);
+      }
+
+      show(index);
+      setPaused(paused);
+      gallery.querySelector('.controls').hidden = false;
+      gallery.querySelectorAll('[data-step]').forEach(button => {
+        button.addEventListener('click', () => {
+          show(index + Number(button.dataset.step));
+          remember();
+        });
+      });
+      playback.addEventListener('click', () => {
+        setPaused(!paused);
+        localStorage.setItem('art-paused', String(paused));
+        if (paused) remember();
+      });
+      motion.addEventListener('change', () => {
+        setPaused(motion.matches || localStorage.getItem('art-paused') === 'true');
+      });
+      for (const event of ['mouseenter', 'mouseleave', 'focusin', 'focusout']) {
+        credits.addEventListener(event, schedule);
+      }
+      document.addEventListener('visibilitychange', schedule);
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        schedule();
+      }).observe(gallery);
+    })();
+  </script>
+</figure>
+<style>
+  .gallery { width: min(72rem, 100vw - 3rem); position: relative; left: 50%; transform: translateX(-50%); }
+  .frame { position: relative; width: 100%; aspect-ratio: 3.48; min-height: 13rem; background: var(--wash); }
+  .painting { position: absolute; inset: 0; background: var(--day) center / cover; }
+  :global([data-theme='dark']) .painting { background-image: var(--night); }
+  .painting[aria-hidden='true'] { opacity: 0; }
+  .painting[aria-hidden='false'] { z-index: 1; }
+  [data-art='van-gogh'] { background-position: 65% 44%; }
+  .painting[aria-hidden='true'] > :global(svg) { display: none; }
+  [data-art='bierstadt'] { background-position: 50% 25%; }
+  [data-art='lake'] { background-position: 65% 48%; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Keep the outgoing landscape opaque underneath the incoming one. */
+    .painting[aria-hidden='true'] { transition: opacity .8s step-end; }
+    .painting[aria-hidden='false'] { animation: dissolve .8s ease-out; }
+    @keyframes dissolve { from { opacity: 0; } }
+  }
+  .gallery[data-paused] .pause, .gallery:not([data-paused]) .play { display: none; }
+  figcaption, .controls:not([hidden]) { display: flex; align-items: center; }
+  figcaption { justify-content: space-between; gap: .7rem; margin-top: .35rem; color: var(--muted); font: 400 .8rem/1.4 var(--font-sans); }
+  .credits { display: grid; align-items: center; }
+  .credits p { grid-area: 1 / 1; }
+  .credits p[aria-hidden='true'] { visibility: hidden; }
+  cite { color: var(--ink); font: italic 1rem/1.25 var(--font-serif); margin-right: .8rem; }
+  .controls { flex: none; font-variant-numeric: tabular-nums; margin-right: -.6rem; }
+  .count { margin-right: .65rem; }
+  button { display: grid; place-items: center; color: var(--ink); cursor: pointer; width: 2.5rem; height: 2.5rem; }
+  @media (max-width: 42rem) {
+    .gallery { width: 100%; margin-top: 1.65rem; }
+    .frame { min-height: min(53vw, 14rem); }
+    figcaption { margin-top: .8rem; font-size: .75rem; }
+    cite { display: block; margin: 0 0 .25rem; text-wrap: balance; }
+    button { width: 2.15rem; }
+    .count { display: none; }
+  }
+</style>

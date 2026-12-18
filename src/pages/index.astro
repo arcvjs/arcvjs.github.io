@@ -1,0 +1,9 @@
+---
+import PostIndex from '../layouts/PostIndex.astro';
+import { listPosts } from '../blog';
+
+const posts = await listPosts({ includeDrafts: import.meta.env.DEV });
+---
+<PostIndex heading="Writing" posts={posts} feed="/index.xml">
+  Earlier writings <small>(2022–2024)</small>
+</PostIndex>

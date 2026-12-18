@@ -1,0 +1,9 @@
+---
+import { listPosts, postPaths } from '../../blog';
+import Article from '../../layouts/Article.astro';
+
+export async function getStaticPaths() {
+  return postPaths(await listPosts({ includeDrafts: import.meta.env.DEV }));
+}
+---
+<Article {...Astro.props} />
